@@ -1,0 +1,40 @@
+name: Bug
+description: Algo que não funciona como deveria.
+labels: ["tipo:bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Não cole texto do Diário Oficial com nomes, CPF ou matrícula. Informe os ids da edição e da matéria; o texto se busca pelo id.
+        Vulnerabilidade de segurança não se relata aqui: veja o SECURITY.md.
+  - type: textarea
+    id: descricao
+    attributes:
+      label: O que aconteceu
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que era esperado
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: fonte
+    attributes:
+      label: Edição e matéria do DOOL (se houver)
+      placeholder: "edição 23010, matéria 1374709"
+  - type: textarea
+    id: ambiente
+    attributes:
+      label: Ambiente
+      placeholder: commit, sistema, versão do Docker

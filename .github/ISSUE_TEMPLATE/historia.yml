@@ -1,0 +1,46 @@
+name: História de usuário
+description: Uma funcionalidade descrita do ponto de vista de quem usa ou mantém o Atalaia.
+title: "US-: "
+labels: ["tipo:historia"]
+body:
+  - type: dropdown
+    id: papel
+    attributes:
+      label: Papel
+      options:
+        - fornecedor
+        - candidato de concurso
+        - jornalista
+        - mantenedor
+        - operador
+        - rotulador
+    validations:
+      required: true
+  - type: textarea
+    id: historia
+    attributes:
+      label: História
+      description: No formato "Como <papel>, quero ..., para ...".
+      placeholder: Como fornecedor, quero ..., para ...
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Critérios de aceite
+      description: Um por linha, em Dado/Quando/Então.
+      placeholder: |
+        - Dado ..., quando ..., então ...
+    validations:
+      required: true
+  - type: dropdown
+    id: pontos
+    attributes:
+      label: Pontos
+      options: ["1", "2", "3", "5", "8"]
+  - type: checkboxes
+    id: lgpd
+    attributes:
+      label: Dados pessoais
+      options:
+        - label: Esta história toca dados pessoais (ver ADR 0002).

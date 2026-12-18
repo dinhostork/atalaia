@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# Dados baixados do DOOL e relatórios locais (nunca no repositório)
+dados/
+cache/
+relatorios/
+
+# Editores e sistema
+.vscode/
+.idea/
+.DS_Store

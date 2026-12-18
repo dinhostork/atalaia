@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Vulnerabilidade ou pedido sobre dados pessoais
+    url: https://github.com/dinhostork/atalaia/blob/main/SECURITY.md
+    about: Use o canal privado descrito no SECURITY.md, não uma issue pública.
