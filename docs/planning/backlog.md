@@ -177,6 +177,7 @@ Como operador, quero guardar cada versão da árvore de uma edição, para saber
 - Dado uma edição já coletada, quando eu pedir a árvore de novo, então a requisição é condicional (`If-None-Match` ou `If-Modified-Since`) e um 304 não grava nada.
 - Dado uma árvore diferente da anterior, quando ela chegar, então vira nova versão com hash, e as matérias novas e removidas ficam registradas.
 - Dado a árvore, quando ela for lida, então cada matéria guarda o caminho de pastas (caderno, seção, órgão, unidade, espécie), `data-materia-id`, `data-id`, `data-protocolo`, `pagina` e título.
+- Dado o HTML real da árvore, com atributos sem espaço entre si (`pagina=""data-id=`, ADR 0004), quando ela for lida, então os três ids saem certos em todas as matérias.
 
 ### US-15 Matérias com cache, hash e armazenamento
 
@@ -184,7 +185,7 @@ Como operador, quero guardar cada versão da árvore de uma edição, para saber
 
 Como operador, quero rodar a coleta de uma data duas vezes sem baixar nada de novo nem duplicar registros, para reprocessar sem tocar no site.
 
-- Dado uma matéria que não está no cache, quando a coleta rodar, então o HTML bruto vai para o MinIO com o SHA-256 dos bytes e o banco guarda id, hash e caminho.
+- Dado uma matéria que não está no cache, quando a coleta rodar, então a resposta bruta (HTML ou PDF) vai para o MinIO com o SHA-256 dos bytes e a extensão tirada do `Content-Type`, e o banco guarda id, hash, `Content-Type` e caminho.
 - Dado uma data já coletada, quando eu rodar a coleta de novo, então nenhuma requisição de matéria é feita e nenhum registro é duplicado.
 - Dado `--forcar <materia-id>`, quando eu rodar, então só essa matéria é baixada de novo e, se o hash mudar, a versão anterior é mantida.
 - Dado uma coleta interrompida, quando ela recomeçar, então continua da primeira matéria que falta.
@@ -195,7 +196,7 @@ Como operador, quero rodar a coleta de uma data duas vezes sem baixar nada de no
 
 Como rotulador, quero edições de meses diferentes, para o gold set não ficar preso ao último mês.
 
-- Dado datas com mais de 30 dias (uma por mês nos últimos 12 meses), quando eu consultar `edicoes_from_data/<data>.json` com as regras de coleta, então a ADR 0004 registra até onde o DOOL responde.
+- Dado que a descoberta responde até 2015 e a árvore existe em 06/2025 mas não em 03/2015 (ADR 0004), quando eu procurar com as regras de coleta, então a ADR 0004 registra a partir de quando `/html/<id>.html` existe.
 - Dado que o histórico responde, quando eu rodar `coletar --de --ate`, então as edições do intervalo são coletadas no mesmo ritmo, no máximo uma edição por execução agendada.
 
 ### US-17 Normalização do texto da matéria
@@ -207,6 +208,7 @@ Como mantenedor, quero o texto limpo de cada matéria, com o mapa de posições 
 - Dado o HTML exportado do Word, quando for normalizado, então estilos e marcação somem, os parágrafos ficam e as quebras no meio de frase viram espaço.
 - Dado hifenização no fim de linha e datas com espaços ("16 / 12 / 2026"), quando normalizar, então viram "16/12/2026" e a palavra inteira.
 - Dado um offset no texto normalizado, quando eu pedir a posição original, então recebo o trecho correspondente do texto extraído do HTML.
+- Dado uma matéria em PDF (como a 1152443, ADR 0004), quando for normalizada, então o texto sai da camada de texto do PDF, com o mesmo mapa de posições; sem camada de texto, a matéria fica marcada como não normalizada.
 - Dado as fixtures de matérias salvas, quando os testes rodarem, então o texto normalizado bate com o esperado.
 
 ### US-18 Matérias com mais de um ato
@@ -235,8 +237,8 @@ Como fornecedor, quero receber um aviso só uma vez, mesmo quando o DOE publica 
 Como mantenedor, quero saber no mesmo dia quando a estrutura do DOOL mudar, para corrigir o coletor antes de perder edições.
 
 - Dado fixtures salvas (os três JSON, uma árvore e matérias escolhidas sem dados pessoais), quando um PR rodar no CI, então os parsers são testados sem rede.
-- Dado a verificação diária com rede (onde ela roda depende da decisão da ADR 0004), quando ela baixar a descoberta e a árvore do dia, então confere chaves do JSON, `ul#tree`, `a.linkMateria` com os três ids e a hierarquia de pastas.
-- Dado uma diferença de estrutura, quando a verificação terminar, então abre uma issue com o label `fonte:mudou` e o diff, sem duplicar se já houver uma aberta.
+- Dado a verificação diária com rede, rodando na VPS como tarefa do Celery beat (ADR 0004), quando ela baixar a descoberta e a árvore do dia, então confere chaves do JSON, `ul#tree`, `a.linkMateria` com os três ids, a hierarquia de pastas e o `Content-Type` das matérias (HTML ou PDF).
+- Dado uma diferença de estrutura, quando a verificação terminar, então abre uma issue com o label `fonte:mudou` e o diff pela API do GitHub, com um token fine-grained limitado ao repositório e à permissão Issues, sem duplicar se já houver uma aberta.
 - Dado o intermediário TLS versionado, quando o servidor passar a enviar a cadeia certa, então a verificação avisa que o arquivo pode sair.
 
 ### US-21 Alarme de edição vazia ou fora do normal
